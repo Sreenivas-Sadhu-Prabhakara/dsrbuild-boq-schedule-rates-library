@@ -1,6 +1,8 @@
 package openmsme.dsr.domain;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Renders the two printable/exportable documents — the abstract of cost and an
@@ -14,6 +16,30 @@ public final class Reports {
     private Reports() {
     }
 
+    /** Why an estimate is DRAFT, naming unpriced (missing) lines as loudly as unconfirmed ones so a
+     *  printed abstract never reads as merely needing a tick when its total is actually incomplete. */
+    static String draftReason(Estimate est) {
+        List<String> bits = new ArrayList<>();
+        int missing = est.missingCount();
+        if (missing > 0) {
+            bits.add(missing + (missing == 1 ? " line is" : " lines are")
+                    + " not in the library and not priced, so this total is incomplete");
+        }
+        int unconfirmed = est.unconfirmedCount();
+        if (unconfirmed > 0) {
+            bits.add(unconfirmed + (unconfirmed == 1 ? " rate is" : " rates are")
+                    + " not yet confirmed against the schedule");
+        }
+        Project p = est.project();
+        if (p.hasCostIndexPremium() && p.costIndexNote().isBlank()) {
+            bits.add("the cost-index premium has no source noted");
+        }
+        if (bits.isEmpty()) {
+            bits.add("some figures are not confirmed against the schedule");
+        }
+        return String.join("; ", bits) + ".";
+    }
+
     // ---------- abstract of cost ----------
 
     public static String abstractHtml(Estimate est, LocalDate today) {
@@ -23,9 +49,8 @@ public final class Reports {
         b.append("<body class=\"sheet\"><main class=\"wrap\">");
         b.append("<h1>Abstract of cost</h1>");
         if (est.draft()) {
-            b.append("<p class=\"verdict bad\">DRAFT — ").append(est.unconfirmedCount())
-             .append(" of ").append(est.rows().size())
-             .append(" lines use rates not yet confirmed against the schedule. Do not tender or file until confirmed.</p>");
+            b.append("<p class=\"verdict bad\">DRAFT — ").append(esc(draftReason(est)))
+             .append(" Do not tender or file until confirmed.</p>");
         } else if (est.ready()) {
             b.append("<p class=\"verdict ok\">All ").append(est.rows().size())
              .append(" lines priced against confirmed library rates.</p>");
@@ -97,7 +122,7 @@ public final class Reports {
         Project p = est.project();
         StringBuilder b = new StringBuilder();
         if (est.draft()) {
-            b.append("DRAFT — figures not confirmed against the schedule; do not tender or file\n");
+            b.append("DRAFT — ").append(draftReason(est)).append(" Do not tender or file.\n");
         }
         b.append(csv("Estimate", p.name(), "Location", p.location(),
                 "Cost index %", Estimate.percentText(p.costIndexBasisPoints()), "Cost index note", p.costIndexNote()));
