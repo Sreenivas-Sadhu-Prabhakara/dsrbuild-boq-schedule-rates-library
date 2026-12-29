@@ -399,10 +399,10 @@
     var body = h("tbody");
     est.rows.forEach(function (r, i) {
       var tr;
-      if (!r.found) {
+      if (!r.priced) {
         tr = h("tr", { class: "err" }, [
           labelled("#", String(i + 1)), labelled("Code", r.itemCode),
-          labelledSpan("", "NOT IN LIBRARY \u2014 this line is not priced", 9),
+          labelledSpan("", (r.found ? "AMOUNT TOO LARGE TO PRICE" : "NOT IN LIBRARY") + " \u2014 this line is not priced", 9),
           cell([btn("Remove", function () { removeLine(i); })])
         ]);
       } else {

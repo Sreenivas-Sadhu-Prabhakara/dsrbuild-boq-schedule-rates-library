@@ -115,6 +115,29 @@ class EstimateTest {
     }
 
     @Test
+    void anOversizedQuantityIsABlockerNotACrash() {
+        // A quantity so large that rate x quantity overflows the integer-paise model. Before the fix this
+        // threw an uncaught ArithmeticException on every compile, which bricked /api/state (it compiles every
+        // project) and left the whole tool unreachable until the data file was hand-edited.
+        Book b = book(); // A1: Rs 450.50/cum, confirmed
+        Project p = b.createProject("E", "Delhi", Project.BASE_INDEX_BP, "");
+        b.addLine(p.id(), "A1", new BigDecimal("1"));
+        b.addLine(p.id(), "A1", new BigDecimal("99999999999999999999999999999")); // 29 nines
+        Estimate est = Estimate.compile(p, b::lookup, TODAY); // must not throw
+        assertTrue(est.rows().get(0).priced());
+        assertFalse(est.rows().get(1).priced());
+        assertTrue(est.rows().get(1).found());   // the item exists; it is the amount that is too big
+        assertEquals(1, est.unpriceableCount());
+        assertEquals(0, est.missingCount());     // it is not a missing item
+        assertFalse(est.ready());                // a blocker keeps it from being tenderable
+        assertTrue(est.draft());
+        // the good line still totals; the oversized line is left out, never wrapped to a wrong figure
+        assertEquals(est.rows().get(0).totalPaise(), est.grandTotalPaise());
+        assertTrue(est.findings().stream().anyMatch(f ->
+                f.severity() == Finding.Severity.BLOCKER && f.message().contains("too large")));
+    }
+
+    @Test
     void taxIsSubtotalledByRate() {
         Book b = new Book();
         b.addItem(Fixtures.item("A1", "cum", 45050, 1800, true));

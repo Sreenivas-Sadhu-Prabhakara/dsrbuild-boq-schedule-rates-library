@@ -212,6 +212,7 @@ final class Codec {
             rm.put("lineIndex", r.lineIndex());
             rm.put("itemCode", r.itemCode());
             rm.put("found", r.found());
+            rm.put("priced", r.priced());
             rm.put("description", r.description());
             rm.put("unit", r.unit());
             rm.put("quantity", r.quantity().toPlainString());

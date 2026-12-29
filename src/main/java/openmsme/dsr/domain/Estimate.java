@@ -25,11 +25,12 @@ import java.util.function.Function;
  */
 public final class Estimate {
 
-    /** One priced BOQ line, or a loud error when its item is missing from the library. */
+    /** One priced BOQ line, or a loud error when its item is missing from the library or its amount is
+     *  too large to price. {@code priced} is false in both error cases; {@code found} tells them apart. */
     public record Row(int lineIndex, String itemCode, boolean found, String description, String unit,
                       BigDecimal quantity, long ratePaise, long baseAmountPaise, long indexedAmountPaise,
                       int gstBasisPoints, long gstAmountPaise, long totalPaise,
-                      boolean confirmed, boolean roundsToZero) {
+                      boolean confirmed, boolean roundsToZero, boolean priced) {
     }
 
     /** GST subtotalled by rate, the way it appears on a tax invoice. */
@@ -77,25 +78,48 @@ public final class Estimate {
             SorItem item = library.apply(SorItem.key(line.itemCode()));
             if (item == null) {
                 rows.add(new Row(i, line.itemCode(), false, "", "", line.quantity(),
-                        0, 0, 0, 0, 0, 0, false, false));
+                        0, 0, 0, 0, 0, 0, false, false, false));
                 findings.add(Finding.blocker("line " + (i + 1),
                         "item \"" + line.itemCode() + "\" is not in the rate library — the estimate is incomplete"));
                 continue;
             }
             long rate = item.effectiveRatePaise();
-            long base = Money.times(rate, line.quantity());
-            long indexed = Money.percent(base, index);
-            long gst = Money.percent(indexed, item.gstBasisPoints());
-            long total = indexed + gst;
+            long base;
+            long indexed;
+            long gst;
+            long total;
+            long nBase;
+            long nIndexed;
+            long nGst;
+            long nGrand;
+            try {
+                base = Money.times(rate, line.quantity());
+                indexed = Money.percent(base, index);
+                gst = Money.percent(indexed, item.gstBasisPoints());
+                total = Math.addExact(indexed, gst);
+                nBase = Math.addExact(baseTotal, base);
+                nIndexed = Math.addExact(indexedTotal, indexed);
+                nGst = Math.addExact(gstTotal, gst);
+                nGrand = Math.addExact(grandTotal, total);
+            } catch (ArithmeticException tooLarge) {
+                // The amount does not fit the integer-paise model, or the running total would. Price no
+                // line past the representable range rather than crash, or wrap to a wrong (negative) total.
+                rows.add(new Row(i, item.code(), true, item.description(), item.unit(), line.quantity(),
+                        rate, 0, 0, item.gstBasisPoints(), 0, 0, item.confirmed(), false, false));
+                findings.add(Finding.blocker("line " + (i + 1),
+                        "\"" + item.code() + "\" — the amount (rate x quantity " + line.quantity().toPlainString()
+                                + ") is too large for this tool to price; reduce the quantity or check the unit"));
+                continue;
+            }
             boolean roundsToZero = rate > 0 && line.quantity().signum() > 0 && base == 0;
 
             rows.add(new Row(i, item.code(), true, item.description(), item.unit(), line.quantity(),
-                    rate, base, indexed, item.gstBasisPoints(), gst, total, item.confirmed(), roundsToZero));
+                    rate, base, indexed, item.gstBasisPoints(), gst, total, item.confirmed(), roundsToZero, true));
 
-            baseTotal += base;
-            indexedTotal += indexed;
-            gstTotal += gst;
-            grandTotal += total;
+            baseTotal = nBase;
+            indexedTotal = nIndexed;
+            gstTotal = nGst;
+            grandTotal = nGrand;
             long[] acc = byRate.computeIfAbsent(item.gstBasisPoints(), k -> new long[2]);
             acc[0] += indexed;
             acc[1] += gst;
@@ -172,6 +196,11 @@ public final class Estimate {
 
     public int missingCount() {
         return (int) rows.stream().filter(r -> !r.found()).count();
+    }
+
+    /** Lines whose item exists but whose amount is too large for the integer-paise model, so they are unpriced. */
+    public int unpriceableCount() {
+        return (int) rows.stream().filter(r -> r.found() && !r.priced()).count();
     }
 
     public long blockerCount() {

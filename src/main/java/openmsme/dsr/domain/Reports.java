@@ -25,6 +25,11 @@ public final class Reports {
             bits.add(missing + (missing == 1 ? " line is" : " lines are")
                     + " not in the library and not priced, so this total is incomplete");
         }
+        int tooLarge = est.unpriceableCount();
+        if (tooLarge > 0) {
+            bits.add(tooLarge + (tooLarge == 1 ? " line is" : " lines are")
+                    + " too large to price and left out of the total");
+        }
         int unconfirmed = est.unconfirmedCount();
         if (unconfirmed > 0) {
             bits.add(unconfirmed + (unconfirmed == 1 ? " rate is" : " rates are")
@@ -71,9 +76,11 @@ public final class Reports {
          .append("<th class=\"num\">Line total (Rs)</th></tr></thead><tbody>");
         int n = 1;
         for (Estimate.Row r : est.rows()) {
-            if (!r.found()) {
+            if (!r.priced()) {
+                String why = r.found() ? "AMOUNT TOO LARGE TO PRICE" : "NOT IN LIBRARY";
                 b.append("<tr class=\"bad\"><td>").append(n++).append("</td><td>").append(esc(r.itemCode()))
-                 .append("</td><td colspan=\"9\"><strong>NOT IN LIBRARY</strong> — this line is not priced</td></tr>");
+                 .append("</td><td colspan=\"9\"><strong>").append(why)
+                 .append("</strong> — this line is not priced</td></tr>");
                 continue;
             }
             b.append("<tr><td>").append(n++).append("</td>")
@@ -130,8 +137,9 @@ public final class Reports {
                 "Amount (Rs)", "Indexed (Rs)", "GST %", "GST (Rs)", "Line total (Rs)"));
         int n = 1;
         for (Estimate.Row r : est.rows()) {
-            if (!r.found()) {
-                b.append(csv(Integer.toString(n++), r.itemCode(), "NOT IN LIBRARY",
+            if (!r.priced()) {
+                b.append(csv(Integer.toString(n++), r.itemCode(),
+                        r.found() ? "AMOUNT TOO LARGE TO PRICE" : "NOT IN LIBRARY",
                         "", "", r.quantity().toPlainString(), "", "", "", "", "", ""));
                 continue;
             }
