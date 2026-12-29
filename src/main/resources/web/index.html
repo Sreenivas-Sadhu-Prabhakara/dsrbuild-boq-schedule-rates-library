@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>DSRbuild — BOQ on Schedule-of-Rates Library · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DSRbuild <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your library and estimates are stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · estimating · India</p>
+    <h1>BOQ on a Schedule-of-Rates library</h1>
+    <p class="lede">Keep your CPWD DSR or state PWD Schedule of Rates as a searchable library, build a bill of quantities from it, apply your station's cost-index factor and GST, and print a priced abstract and analysis of rates. Every figure is yours to enter and confirm — nothing is pre-loaded.</p>
+    <div class="who">
+      <span class="pill">Estimators &amp; small contractors</span>
+      <span class="pill reg">CPWD DSR / state PWD SOR · GST</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" type="button" data-tab="library" role="tab" aria-selected="true" aria-controls="tab-library">Rate library</button>
+    <button class="tab" type="button" data-tab="estimates" role="tab" aria-selected="false" aria-controls="tab-estimates">Estimates</button>
+    <button class="tab" type="button" data-tab="about" role="tab" aria-selected="false" aria-controls="tab-about">About &amp; rules</button>
+  </nav>
+
+  <!-- ============ LIBRARY ============ -->
+  <section class="tabpanel" id="tab-library" role="tabpanel" aria-label="Rate library">
+    <div class="panel">
+      <h2>Rate library</h2>
+      <p class="hint">Fill this from your CPWD DSR or state PWD Schedule of Rates. The published rates are yours to own and keep current; this tool ships none. Tick <em>confirmed</em> once you have checked an item against the schedule — an estimate that uses an unconfirmed rate is stamped DRAFT.</p>
+      <div class="field">
+        <label for="lib-search">Search</label>
+        <input type="search" id="lib-search" placeholder="code or description">
+      </div>
+      <div class="tablewrap" tabindex="0"><table class="board" id="items"></table></div>
+      <div class="empty" id="items-empty" hidden>No items yet. Add your first Schedule-of-Rates item below.</div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="new-item">Add an item</button></div>
+    </div>
+
+    <div class="panel card-ish" id="item-editor" hidden>
+      <h3 id="item-editor-title">Add an item</h3>
+      <form id="item-form" class="grid2">
+        <div class="field"><label for="i-code">Item code <span class="hint">e.g. 2.5.1</span></label><input type="text" id="i-code" name="code" required></div>
+        <div class="field"><label for="i-unit">Unit <span class="hint">the rate is per this unit</span></label><input type="text" id="i-unit" name="unit" list="unit-list" required><datalist id="unit-list"></datalist></div>
+        <div class="field span2"><label for="i-desc">Description</label><input type="text" id="i-desc" name="description" required></div>
+        <div class="field"><label for="i-hsn">HSN / SAC <span class="hint">optional</span></label><input type="text" id="i-hsn" name="hsnSac"></div>
+        <div class="field"><label for="i-gst">GST rate</label>
+          <select id="i-gst" name="gstPreset"></select>
+        </div>
+        <div class="field" id="gst-custom-field" hidden><label for="i-gst-custom">Custom GST %</label><input type="text" id="i-gst-custom" name="gstCustom" inputmode="decimal"></div>
+        <div class="field"><label for="i-gst-source">GST source <span class="hint">notification &amp; date — leave blank if unsure</span></label><input type="text" id="i-gst-source" name="gstSource"></div>
+
+        <div class="field span2"><span class="hint">How is the rate set?</span>
+          <div class="ratemode" id="rate-mode" role="group" aria-label="Rate source">
+            <button type="button" data-mode="direct" aria-pressed="true">Enter rate directly</button>
+            <button type="button" data-mode="analysis" aria-pressed="false">Build up from an analysis</button>
+          </div>
+        </div>
+
+        <div class="field" id="direct-field"><label for="i-rate">Rate (Rs per unit)</label><input type="text" id="i-rate" name="rate" inputmode="decimal"></div>
+
+        <div id="analysis-field" class="span2" hidden>
+          <h4>Analysis of rates</h4>
+          <p class="hint">Each row is a quantity (coefficient) of a material, labour or machinery per unit of finished work, at its basic rate. The rate is the total of these plus the overheads-and-profit percentage.</p>
+          <div id="comp-rows"></div>
+          <div class="btnrow"><button class="btn ghost" type="button" id="add-comp">Add a component</button></div>
+          <div class="field narrow"><label for="i-overheads">Contractor's profit &amp; overheads % <span class="hint">check current rules</span></label><input type="text" id="i-overheads" name="overheads" inputmode="decimal"></div>
+          <p class="derived" id="derived-rate"></p>
+        </div>
+
+        <div class="field"><label for="i-source">Rate source <span class="hint">DSR edition &amp; item / page</span></label><input type="text" id="i-source" name="source"></div>
+        <div class="field"><label for="i-date">Effective date <span class="hint">optional</span></label><input type="date" id="i-date" name="effectiveDate"></div>
+        <div class="field check span2"><label><input type="checkbox" id="i-confirmed" name="confirmed"> I have confirmed this rate and its GST against the current schedule</label></div>
+
+        <div class="btnrow">
+          <button class="btn primary" type="submit">Save item</button>
+          <button class="btn ghost" type="button" id="item-cancel">Cancel</button>
+          <button class="btn ghost danger" type="button" id="item-delete" hidden>Delete item</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ ESTIMATES ============ -->
+  <section class="tabpanel" id="tab-estimates" role="tabpanel" aria-label="Estimates" hidden>
+    <div class="panel">
+      <h2>Estimates</h2>
+      <p class="hint">An estimate is a bill of quantities priced from the library. The cost index is this project's own — set it to your station's current CPWD/PWD cost index and note where it came from; 100% means the Schedule's base with no premium.</p>
+      <div class="tablewrap" tabindex="0"><table class="board" id="projects"></table></div>
+      <div class="empty" id="projects-empty" hidden>No estimates yet. Create one below.</div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="new-project">New estimate</button></div>
+    </div>
+
+    <div class="panel card-ish" id="project-editor" hidden>
+      <h3 id="project-editor-title">New estimate</h3>
+      <form id="project-form" class="grid2">
+        <div class="field"><label for="p-name">Estimate name</label><input type="text" id="p-name" name="name" required></div>
+        <div class="field"><label for="p-location">Location</label><input type="text" id="p-location" name="location"></div>
+        <div class="field"><label for="p-index">Cost index % <span class="hint">100 = Schedule base</span></label><input type="text" id="p-index" name="costIndexPercent" inputmode="decimal" value="100"></div>
+        <div class="field"><label for="p-index-note">Cost index source <span class="hint">station &amp; date</span></label><input type="text" id="p-index-note" name="costIndexNote"></div>
+        <div class="btnrow">
+          <button class="btn primary" type="submit">Save estimate</button>
+          <button class="btn ghost" type="button" id="project-cancel">Cancel</button>
+          <button class="btn ghost danger" type="button" id="project-delete" hidden>Delete estimate</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel" id="abstract-panel" hidden>
+      <div class="result-primary" id="abstract-verdict"></div>
+
+      <h3>Add a BOQ line</h3>
+      <form id="line-form" class="grid3">
+        <div class="field"><label for="l-item">Library item</label><select id="l-item" name="itemCode" required></select></div>
+        <div class="field"><label for="l-qty">Quantity</label><input type="text" id="l-qty" name="quantity" inputmode="decimal" required></div>
+        <div class="btnrow"><button class="btn primary" type="submit">Add line</button></div>
+        <p class="selected-item" id="line-item-info"></p>
+      </form>
+
+      <h3>Abstract of cost</h3>
+      <div class="tablewrap" tabindex="0"><table class="abs" id="abstract-rows"></table></div>
+      <table class="breakdown" id="abstract-totals"></table>
+
+      <h3>Notes</h3>
+      <ul class="findings" id="abstract-findings"></ul>
+
+      <div class="btnrow">
+        <a class="btn primary" id="open-abstract" target="_blank" rel="noopener">Open printable abstract</a>
+        <a class="btn ghost" id="csv-abstract">Download abstract CSV</a>
+      </div>
+      <p class="hint">The abstract layout is this tool's own, not a prescribed government form. Confirm the rates, GST and cost index against the current schedule and notifications before tendering.</p>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="tabpanel" id="tab-about" role="tabpanel" aria-label="About and rules" hidden>
+    <div class="prose">
+      <h2>What DSRbuild does</h2>
+      <p>DSRbuild turns the copy-paste chore of pricing a bill of quantities into a small, offline tool. You keep your Schedule of Rates — CPWD DSR or your state PWD SOR — as a searchable <strong>library</strong>, build an <strong>estimate</strong> by adding items with their quantities, and the tool prices each line, applies your project's cost-index factor and the item's GST, and compiles a printable <strong>abstract of cost</strong>. Items can carry a full <strong>analysis of rates</strong> so a built-up rate is derived from its materials, labour and machinery.</p>
+
+      <h2>Why nothing is pre-loaded</h2>
+      <p>A Schedule of Rates is thousands of specific, dated, published figures. Shipping a guessed or stale copy would be worse than shipping none: an authoritative-looking wrong rate gets tendered. So the library starts empty. You enter the rates from your own current schedule, record where each came from, and tick <em>confirmed</em> when you have checked it. An estimate that uses any unconfirmed rate — or a cost-index premium with no source — is stamped <strong>DRAFT</strong> until you confirm every figure.</p>
+
+      <h2>GST, as it stands</h2>
+      <p>GST changed on 22 September 2025. For most goods and services the 12% and 28% slabs are gone; the main rates are nil, 5% and 18%, with 40% on a few specified goods. This tool offers nil / 5% / 18% / 40% as quick picks and never defaults to 12% or 28% — if a listed item still carries one of those, type it as a custom rate and note the notification.</p>
+      <ul>
+        <li><strong>Works contracts</strong> (SAC 9954), main contractor and sub-contractor: <strong>18%</strong> since 22 September 2025; the old 12% branch is gone.</li>
+        <li><strong>Cement</strong> (HSN 2523) and <strong>iron &amp; steel</strong> including TMT bars: <strong>18%</strong> (cement was 28%).</li>
+        <li><strong>Bricks, tiles and sand:</strong> not settled — sources conflict. Leave these for you to confirm and enter as a custom rate.</li>
+      </ul>
+      <p>Each item stores its own GST rate with a source field, so you record the rate that applies on your date of supply, not a rate baked into the tool.</p>
+
+      <h2>The cost index</h2>
+      <p>DSR/SOR rates are at a base station and date. CPWD and the state PWDs publish a <strong>cost index</strong> per station per period to adjust them. That index is specific to your project, so it lives on each estimate, not globally: set it to your station's current figure (100% = base, no premium) and note where it came from. The index is applied to each line's amount, and GST is then charged on the indexed (taxable) amount.</p>
+
+      <h2>Who it's for</h2>
+      <p>Estimators and small contractors in India preparing a BOQ against CPWD DSR or a state PWD Schedule of Rates.</p>
+
+      <h2>Scope and accuracy</h2>
+      <div class="note">
+        <p>This is an estimating aid, not a government form and not a Schedule of Rates. The abstract and analysis layouts are this tool's own working layouts — check them against the prescribed form before filing or tendering. The tool knows only the rates, GST rates and cost index you enter; confirm them against the current CPWD/state schedules and GST notifications. Money is held in exact paise and rounded half-up; quantities to three decimals. Nothing leaves your machine.</p>
+      </div>
+
+      <h2>Related Open MSME tools for construction</h2>
+      <p>DSRbuild is part of <strong>Open MSME</strong>, free offline tools for small businesses. Other construction tools include a running-account bill generator, a contractor quotation builder, a BBS &amp; steel-weight calculator, a concrete &amp; mortar calculator, and a DPWH detailed-estimate builder. See <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">all tools</a>.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

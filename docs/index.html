@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>DSRbuild — BOQ on Schedule-of-Rates Library · Open MSME</title>
+<meta name="description" content="A free, offline estimating tool: keep your CPWD DSR or state PWD Schedule of Rates as a searchable library, build a bill of quantities from it, apply your station's cost-index factor and GST, and print a priced abstract and analysis of rates. Nothing is pre-loaded and nothing leaves your machine.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DSRbuild <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · estimating · India</p>
+    <h1>Build a BOQ on your Schedule-of-Rates library</h1>
+    <p class="lede">Pricing a bill of quantities from CPWD DSR or a state PWD Schedule of Rates is a copy-paste grind: look up each item's rate, multiply by the quantity, add the cost-index premium, add GST, total it, and do the rate analysis for anything non-standard. DSRbuild keeps your schedule as a searchable library and does the arithmetic — in exact paise — while leaving every rate, tax rate and cost index yours to enter and confirm.</p>
+    <div class="who">
+      <span class="pill">Estimators &amp; small contractors</span>
+      <span class="pill reg">CPWD DSR / state PWD SOR · GST (heading 9954)</span>
+      <span class="pill">One jar, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You keep a <strong>rate library</strong> — each item is a code, a description, the <em>unit the rate is per</em>, the rate in rupees and paise, and the GST rate for its HSN/SAC. You build an <strong>estimate</strong> (a bill of quantities) by adding library items with their quantities. For each line the tool computes the amount, applies the estimate's cost-index factor, charges GST on the indexed amount, and compiles a printable <strong>abstract of cost</strong> with a GST summary by rate. Any item can carry an <strong>analysis of rates</strong>, so its rate is built up from the coefficients and basic rates of its materials, labour and machinery plus a contractor's profit-and-overheads percentage.</p>
+
+    <p><strong>Nothing is pre-loaded.</strong> A Schedule of Rates is thousands of specific, dated, published figures; a guessed or stale copy would be tendered as real. The library starts empty, you enter the figures from your own current schedule, record where each came from, and tick <em>confirmed</em> once checked. An estimate that uses any unconfirmed rate — or a cost-index premium with no recorded source — is stamped <strong>DRAFT</strong> until every figure is confirmed.</p>
+
+    <p><strong>The money is exact.</strong> Every rate and amount is an integer number of paise; products and percentages are computed in exact decimal and rounded half-up to the nearest paisa, never as a binary float. Quantities are kept to three decimals. A line whose amount rounds to ₹0.00 is flagged, not silently dropped.</p>
+
+    <h2>Who it's for</h2>
+    <p>Estimators and small contractors in India preparing a BOQ against CPWD DSR or a state PWD Schedule of Rates — the person who today does it in a spreadsheet with the printed schedule open beside them.</p>
+
+    <h2>The rules it implements</h2>
+    <p>The tool does not hard-code rates. It implements the <em>structure</em> — how the cost index and GST apply — and leaves the figures editable, each with a source. The GST position below reflects the rationalisation of 22 September 2025; confirm against the current notifications for your date of supply.</p>
+    <div class="tablewrap">
+    <table class="breakdown">
+      <tr><td><strong>Rule</strong></td><td><strong>In this tool</strong></td></tr>
+      <tr><td>GST on works contracts, SAC 9954 (main &amp; sub-contractor)</td><td>18% — the old 12% branch is gone (from 22 Sep 2025)</td></tr>
+      <tr><td>GST on cement (HSN 2523), iron &amp; steel incl. TMT bars</td><td>18% (cement was 28%)</td></tr>
+      <tr><td>GST main slabs since 22 Sep 2025</td><td>nil / 5% / 18%, with 40% on specified goods; 12% and 28% withdrawn for most supplies</td></tr>
+      <tr><td>GST on bricks, tiles, sand</td><td>not settled — sources conflict; entered by you as a custom rate with its source</td></tr>
+      <tr><td>Cost index</td><td>per-estimate, user-set (100% = Schedule base); applied to the amount, GST charged on the indexed value</td></tr>
+      <tr><td>Contractor's profit &amp; overheads in rate analysis</td><td>a user-set percentage (labelled &ldquo;check current rules&rdquo;)</td></tr>
+    </table>
+    </div>
+    <p>Sources (verified against the law as of 22 December 2026): works-contract and serial-3 central-tax rate, Notification 15/2025-CT(Rate), <code>accounts.iith.ac.in/pdf/GST/15-2025-CTR-eng1758171762.pdf</code> and <code>busy.in/sac-code-9954</code>; cement and steel at 18%, <code>taxaj.com/learn/gst-rate-on-cement-and-steel</code>; the goods exemption list now Notification 10/2025 superseding 2/2017, <code>taxguru.in</code>. The CPWD DSR edition in force and how GST is embedded in DSR rates could not be confirmed from CPWD, so they are left to you.</p>
+
+    <h2>Worked example (made up)</h2>
+    <p>These numbers are invented to show the shape — do not copy them. One library item, <em>2.5.1 — RCC M20, per cum</em>, rate ₹4,530.00, GST 18%, confirmed. An estimate for a clinic in Delhi with a cost index of 112.5% and that source noted. Add one line: 10.5 cum.</p>
+    <pre>Amount before index   4,530.00 × 10.5     = 47,565.00
+Indexed amount        47,565.00 × 1.125   = 53,510.63   (taxable)
+GST at 18%            53,510.63 × 0.18     =  9,631.91
+Line total                                  = 63,142.54</pre>
+    <p>If the rate were left unconfirmed, or the 112.5% index had no source noted, the abstract would carry a DRAFT stamp until you fixed that. Remove the line, change the index, or edit the item, and every total recomputes from the library — the abstract never holds a stale copy of a rate.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/dsrbuild-boq-schedule-rates-library
+cd dsrbuild-boq-schedule-rates-library
+mvn -q package
+java -jar target/dsrbuild-boq-schedule-rates-library.jar
+
+# choose a different port or data file
+java -jar target/dsrbuild-boq-schedule-rates-library.jar -addr 127.0.0.1:8306 -data ~/dsr.json
+
+# run the tests
+mvn -q test</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, shown in the interface. Writes are atomic — a temporary file in the same folder, renamed into place — with owner-only permissions, and a refused change is rolled back so memory and disk never disagree. A damaged file is refused rather than read as empty. Back it up by copying the file.</p>
+    <p><strong>Nothing leaves your machine.</strong> No account, no telemetry, no update check, no third-party script or font, no outbound connection of any kind. Your rates and estimates are commercially sensitive and stay on your computer; only the person who can read the data file can read them.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>This is an estimating aid, not a government form and not a Schedule of Rates. The abstract and analysis layouts are <strong>this tool's own working layouts</strong> — check them against the prescribed form before filing or tendering. The tool knows only the rates, GST rates and cost index you enter; a figure entered wrongly stays wrong. It does not fetch or validate any published schedule, does not file or submit anything, does not compute statutory deductions, security deposit or labour cess, and makes no claim that an estimate is approved or compliant. Confirm every rate, GST rate and cost index against the current CPWD/state schedules and GST notifications.</p>
+    </div>
+    <p>DSRbuild is part of <strong>Open MSME</strong>, free offline tools for small businesses in India and the Philippines. <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">See all tools</a>.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
