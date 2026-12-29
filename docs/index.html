@@ -49,7 +49,7 @@
 
     <h2>The rules it implements</h2>
     <p>The tool does not hard-code rates. It implements the <em>structure</em> — how the cost index and GST apply — and leaves the figures editable, each with a source. The GST position below reflects the rationalisation of 22 September 2025; confirm against the current notifications for your date of supply.</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0">
     <table class="breakdown">
       <tr><td><strong>Rule</strong></td><td><strong>In this tool</strong></td></tr>
       <tr><td>GST on works contracts, SAC 9954 (main &amp; sub-contractor)</td><td>18% — the old 12% branch is gone (from 22 Sep 2025)</td></tr>
@@ -64,7 +64,7 @@
 
     <h2>Worked example (made up)</h2>
     <p>These numbers are invented to show the shape — do not copy them. One library item, <em>2.5.1 — RCC M20, per cum</em>, rate ₹4,530.00, GST 18%, confirmed. An estimate for a clinic in Delhi with a cost index of 112.5% and that source noted. Add one line: 10.5 cum.</p>
-    <pre>Amount before index   4,530.00 × 10.5     = 47,565.00
+    <pre tabindex="0">Amount before index   4,530.00 × 10.5     = 47,565.00
 Indexed amount        47,565.00 × 1.125   = 53,510.63   (taxable)
 GST at 18%            53,510.63 × 0.18     =  9,631.91
 Line total                                  = 63,142.54</pre>
@@ -72,7 +72,7 @@ Line total                                  = 63,142.54</pre>
 
     <h2>Install &amp; run</h2>
     <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
-    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/dsrbuild-boq-schedule-rates-library
+    <pre tabindex="0">git clone https://github.com/Sreenivas-Sadhu-Prabhakara/dsrbuild-boq-schedule-rates-library
 cd dsrbuild-boq-schedule-rates-library
 mvn -q package
 java -jar target/dsrbuild-boq-schedule-rates-library.jar

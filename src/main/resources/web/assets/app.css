@@ -122,3 +122,5 @@ body.sheet tr.sub td, body.sheet tr.sub th { color: var(--ink-2); }
 body.sheet .index td.num, body.sheet .index th.num { text-align: right; font-family: var(--mono); }
 .grid2 .span2 { grid-column: 1 / -1; }
 .field.narrow { max-width: 260px; }
+#data-file { max-width: 36ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 720px) { #data-file { display: none; } }
