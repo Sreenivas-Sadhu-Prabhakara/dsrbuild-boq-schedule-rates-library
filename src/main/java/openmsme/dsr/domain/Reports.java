@@ -59,7 +59,7 @@ public final class Reports {
         meta(b, "Estimate", p.name());
         meta(b, "Location", p.location().isEmpty() ? "—" : p.location());
         meta(b, "Cost index applied", Estimate.percentText(p.costIndexBasisPoints()) + "%"
-                + (p.costIndexNote().isEmpty() ? "" : " — " + esc(p.costIndexNote())));
+                + (p.costIndexNote().isEmpty() ? "" : " — " + p.costIndexNote()));
         meta(b, "Prepared on", today.toString());
         b.append("</table>");
 
@@ -158,7 +158,7 @@ public final class Reports {
         meta(b, "Item code", item.code());
         meta(b, "Description", item.description());
         meta(b, "Per unit", item.unit());
-        meta(b, "Source", item.source().isEmpty() ? "— (not recorded)" : esc(item.source()));
+        meta(b, "Source", item.source().isEmpty() ? "— (not recorded)" : item.source());
         meta(b, "Prepared on", today.toString());
         b.append("</table>");
         if (item.analysis().isEmpty()) {
@@ -228,7 +228,7 @@ public final class Reports {
     }
 
     private static void meta(StringBuilder b, String k, String v) {
-        b.append("<tr><th>").append(esc(k)).append("</th><td>").append(v).append("</td></tr>");
+        b.append("<tr><th>").append(esc(k)).append("</th><td>").append(esc(v)).append("</td></tr>");
     }
 
     private static void foot(StringBuilder b, String label, long paise) {

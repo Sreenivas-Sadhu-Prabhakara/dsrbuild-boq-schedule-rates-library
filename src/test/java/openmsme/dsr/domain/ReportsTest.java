@@ -54,6 +54,19 @@ class ReportsTest {
     }
 
     @Test
+    void projectNameWithSpecialCharsIsEscapedInAbstract() {
+        Book b = book();
+        // A real company name with an ampersand and angle brackets must not break the sheet.
+        Project p = b.createProject("Rao & Sons <Pvt>", "M&G Road", Project.BASE_INDEX_BP, "");
+        b.addLine(p.id(), "A1", new BigDecimal("2"));
+        Estimate est = Estimate.compile(p, b::lookup, TODAY);
+        String html = Reports.abstractHtml(est, TODAY);
+        assertTrue(html.contains("Rao &amp; Sons &lt;Pvt&gt;"), "name must be HTML-escaped: " + html);
+        assertTrue(html.contains("M&amp;G Road"), "location must be HTML-escaped: " + html);
+        assertFalse(html.contains("<Pvt>"), "raw angle brackets leaked into the sheet: " + html);
+    }
+
+    @Test
     void readyEstimateCarriesNoDraftStamp() {
         Book b = book();
         Project p = b.createProject("Done", "Delhi", Project.BASE_INDEX_BP, "");
